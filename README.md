@@ -32,9 +32,9 @@
 ## 解压即用发行版（Windows）
 
 不想装 Node.js / npm 的话，直接到本仓库 [Releases](https://github.com/kkkaxin/MedChat/releases) 下载
-，解压后双击 （双端）或 （单端）即可。
-发行版内置 Electron 45（含 Node 24，支持 ）、预构建的前后端产物与  运行时依赖，
-无需安装任何运行环境，数据保存在解压目录的 。用  可重新制作发行版。
+`MedChat-Portable-v2.0.0-win-x64.zip`，解压后双击 `START-TWO.bat`（双端）或 `START.bat`（单端）即可。
+发行版内置 Electron 45（含 Node 24，支持 `node:sqlite`）、预构建的前后端产物与 `sharp` 运行时依赖，
+无需安装任何运行环境，数据保存在解压目录的 `data/`。用 `node scripts/package-portable.mjs` 可重新制作发行版。
 
 ## 快速开始
 
