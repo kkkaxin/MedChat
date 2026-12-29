@@ -28,6 +28,14 @@
 - **Python 3.9+** 且安装 `rapidocr_onnxruntime`（仅 OCR 功能需要；不装不影响聊天与看片增强）
 - Windows / macOS / Linux 桌面环境（交互式会话）
 
+
+## 解压即用发行版（Windows）
+
+不想装 Node.js / npm 的话，直接到本仓库 [Releases](https://github.com/kkkaxin/MedChat/releases) 下载
+，解压后双击 （双端）或 （单端）即可。
+发行版内置 Electron 45（含 Node 24，支持 ）、预构建的前后端产物与  运行时依赖，
+无需安装任何运行环境，数据保存在解压目录的 。用  可重新制作发行版。
+
 ## 快速开始
 
 首次使用先安装依赖（后续直接跳到「一键启动」）：

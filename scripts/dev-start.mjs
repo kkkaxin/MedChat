@@ -39,6 +39,8 @@ const ROOT = path.resolve(__dirname, '..');
 const DATA_ROOT = path.join(ROOT, 'data');
 const SERVER_ENTRY = path.join(ROOT, 'packages', 'server', 'dist', 'index.js');
 const DESKTOP_ENTRY = path.join(ROOT, 'apps', 'desktop', 'dist', 'main', 'main.js');
+// 解压即用发行版不含 TypeScript 源码与 devDependencies，由 Electron 内置 Node 驱动服务端与启动脚本
+const PORTABLE = !fs.existsSync(path.join(ROOT, 'apps', 'desktop', 'src'));
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -179,6 +181,14 @@ function runNpm(args) {
 }
 
 function ensureBuild() {
+  if (PORTABLE) {
+    if (!fs.existsSync(SERVER_ENTRY) || !fs.existsSync(DESKTOP_ENTRY)) {
+      console.error('[build] 发行版缺少预构建产物，请重新下载完整压缩包');
+      return false;
+    }
+    console.log('[build] 解压即用发行版，跳过构建');
+    return true;
+  }
   if (opts.noBuild || opts.reuse) return true;
   if (!opts.forceBuild) {
     const stale = staleGroups();
@@ -434,7 +444,8 @@ if (opts.reuse) {
   const [nodeMaj, nodeMin] = process.versions.node.split('.').map(Number);
   const serverArgs = [];
   // --disable-warning 在 Node 22.13+ 才支持（低版本会报 bad option，直接不传即可）
-  if (nodeMaj > MIN_NODE_MAJOR || (nodeMaj === MIN_NODE_MAJOR && nodeMin >= 13)) {
+  const runningUnderElectron = process.execPath.toLowerCase().includes('electron.exe');
+  if (!runningUnderElectron && (nodeMaj > MIN_NODE_MAJOR || (nodeMaj === MIN_NODE_MAJOR && nodeMin >= 13))) {
     serverArgs.push('--disable-warning=ExperimentalWarning');
   }
   serverArgs.push(SERVER_ENTRY, '--server', '-p', String(opts.port), '--data-dir', serverDataDir);
