@@ -1,0 +1,28 @@
+{
+  "name": "medchat-next",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MedChat 下一代：TypeScript + Node + Electron + React 跨平台医疗即时通讯与影像工作台",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "start": "node scripts/dev-start.mjs",
+    "build:protocol": "tsc -p packages/protocol/tsconfig.json",
+    "build:server": "tsc -p packages/server/tsconfig.json",
+    "build:desktop:node": "tsc -p apps/desktop/tsconfig.node.json",
+    "build:desktop:web": "tsc -p apps/desktop/tsconfig.renderer.json --noEmit && vite build --config apps/desktop/vite.config.ts",
+    "build": "npm run build:protocol && npm run build:server && npm run build:desktop:node && npm run build:desktop:web",
+    "dev:renderer": "vite --config apps/desktop/vite.config.ts",
+    "start:server": "node packages/server/dist/index.js --server",
+    "start:desktop": "electron apps/desktop/dist/main/main.js",
+    "test:unit": "npm run build:protocol && npm run build:server && node --test packages/protocol/dist/*.test.js packages/server/dist/*.test.js",
+    "test:legacy": "python tests/run_legacy_suite.py",
+    "test:e2e": "node tests/e2e/run_e2e.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
+}

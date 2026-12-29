@@ -1,306 +1,148 @@
-# 🏥 MedChat
+# MedChat Next
 
-<p align="center">
-  <img src="resources/app_icon_transparent.png" alt="MedChat Logo" width="120" height="120">
-</p>
+局域网医疗即时通讯 + 影像工作台桌面端。原 Qt 5.12 / C++ 版 MedChat 的下一代实现：
 
-<p align="center">
-  <strong>基于 Qt 5.12 的 C++ 医疗即时通讯系统</strong>
-</p>
+**TypeScript 全栈 monorepo** · **Node.js 服务端（`node:net` + `node:sqlite`）** · **Electron 45 + React 19 + Vite 8 + Tailwind CSS 4 桌面端** · **RapidOCR（本地 CPU）**。
 
-<p align="center">
-  <a href="https://github.com/OneStepBeyond666/MedChat/releases"><img src="https://img.shields.io/badge/version-v0.8.6-blue?style=flat-square" alt="version"></a>
-  <a href="https://www.qt.io/"><img src="https://img.shields.io/badge/Qt-5.12.12-green?style=flat-square" alt="Qt"></a>
-  <a href="https://en.cppreference.com/w/cpp/14"><img src="https://img.shields.io/badge/C++-14-orange?style=flat-square" alt="C++14"></a>
-  <a href="https://github.com/OneStepBeyond666/MedChat/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL%20v3-blue?style=flat-square" alt="license"></a>
-  <a href="https://github.com/OneStepBeyond666/MedChat"><img src="https://img.shields.io/github/stars/OneStepBeyond666/MedChat?style=flat-square&color=yellow" alt="stars"></a>
-</p>
+- 完整兼容旧版线协议、SQLite 表结构、日志格式与行为语义（旧 Python 协议测试套件直接跑通：50 PASS / 0 FAIL）
+- 选型论证、屎山诊断、模块映射见 [`docs/MIGRATION.md`](docs/MIGRATION.md)
+- 测试与优化记录（已修复项、量化对比、后续建议）见 [`docs/OPTIMIZATION.md`](docs/OPTIMIZATION.md)
 
-<p align="center">
-  <a href="#-功能特性">功能</a> ·
-  <a href="#-快速开始">快速开始</a> ·
-  <a href="#-构建">构建</a> ·
-  <a href="#-项目结构">项目结构</a> ·
-  <a href="#-协议">协议</a>
-</p>
+## 功能
 
----
+- **账号与安全**：挑战-响应登录（HMAC-SHA256）、注册 / 改密、密保问题找回（PBKDF2-HMAC-SHA256 10 万次）、认证失败 5 次限流锁定 10 分钟
+- **聊天**：文字消息、消息撤回（2 分钟窗口）、离线消息与上线补偿、在线状态、未读计数、转发
+- **好友**：用户名搜索添加、申请列表、同意 / 拒绝、冲突提示、联系人列表
+- **文件**：64KB 分片传输、MD5 校验、断点式进度、离线文件缓存（10MB）/ 在线（100MB）、文件传输助手（本地不走服务器）
+- **个人资料**：头像上传（≤2MB，`sharp` 按 EXIF 旋转并缩放 200×200 PNG）、昵称 / 性别 / 签名 / 生日 / 地区、修改密码
+- **影像工作台**（独立视图，左侧相册 / 中央 Canvas / 右侧三标签）：
+  - 看片增强：灰度、窗宽窗位（肺窗 / 软组织窗 / 骨窗 / 脑窗 / 默认预设 + 拖拽调节）、亮度 / 对比度 / Gamma、直方图均衡、CLAHE、高斯降噪、中值滤波、非锐化掩蔽锐化、Sobel 边缘、反相、Jet / Hot / Bone 伪彩、直方图与统计
+  - 工具：平移 / 缩放（滚轮）、窗宽窗位拖拽、矩形选区（统计 / 裁剪）、像素测距、鼠标处像素坐标与 RGB / 灰度读数
+  - 相册处理：旋转 90°/180°、水平 / 垂直翻转、裁剪到选区、最近邻缩放、撤销栈、恢复原图、另存为 PNG、批量导出相册
+  - OCR 识别：RapidOCR 本地 CPU 识别，合并文本复制、文本块列表、Canvas 绿框叠加（几何变换后自动失效避免错位）
+- **界面**：浅色 / 深色双主题（联动 Windows 原生标题栏按钮配色）、无边框窗口 + 自定义标题条
 
-## 📖 简介
+## 环境要求
 
-MedChat 是一款面向医疗场景的局域网即时通讯系统，采用 **C/S 架构**，支持医生与患者之间的实时通讯。同一可执行文件通过 `--server` 参数切换服务端/客户端模式，部署简单。
+- **Node.js ≥ 22.13**（需要内置 `node:sqlite`；本项目在 v22.23 验证）
+- **Python 3.9+** 且安装 `rapidocr_onnxruntime`（仅 OCR 功能需要；不装不影响聊天与看片增强）
+- Windows / macOS / Linux 桌面环境（交互式会话）
 
-**技术亮点：**
-- 🔐 密码 SHA-256 加盐哈希存储
-- 📦 自定义二进制协议（4字节大端长度前缀 + JSON Body）
-- 💾 SQLite 双库持久化架构
-- 🖼️ 圆形头像裁剪 + EXIF 方向自动校正
-- 📁 文件传输全链路（100MB 上限，64KB 分片 + MD5 校验）
+## 快速开始
 
----
-
-## ✨ 功能特性
-
-### 🔐 用户系统
-| 功能 | 说明 |
-|------|------|
-| 注册/登录 | 支持医生/患者双角色，密码加盐 SHA-256 存储 |
-| 个人资料 | 昵称/签名/性别/生日/地区编辑 |
-| 头像系统 | 圆形裁剪 + EXIF 方向自动校正 + 本地缓存 |
-
-### 💬 消息通讯
-| 功能 | 说明 |
-|------|------|
-| 实时文字消息 | TCP 长连接，自定义二进制协议帧 |
-| 消息撤回 | 2 分钟时限，双方实时同步 |
-| 消息转发 | 支持文本和文件，ForwardDialog 多选联系人 |
-| 右键菜单 | 文本（复制/放大/转发/撤回/删除）、文件卡片（打开/转发/复制/删除） |
-| 离线消息 | 发送 → 标记 → ACK → 删除 + 客户端去重 |
-
-### 👥 好友系统
-| 功能 | 说明 |
-|------|------|
-| 好友关系 | 请求/接受/拒绝，陌生人消息拦截，冲突检测 |
-| 通讯录 | 拼音首字母分组，GBK 编码二分查找 |
-| 附近的人 | 基于在线用户数据源隔离 |
-
-### 📁 文件传输
-| 功能 | 说明 |
-|------|------|
-| 传输能力 | 100MB 上限，64KB 分片，MD5 校验 |
-| 文件卡片 | 5 种状态 UI（Pending/Transferring/Completed/Rejected/Error） |
-| 文件传输助手 | 本地回环，文本和文件均走 SQLite 存储 |
-
-### 🎨 界面
-| 功能 | 说明 |
-|------|------|
-| 深色/浅色模式 | 完整 QSS 样式支持 |
-| 会话列表 | 最近会话置顶，未读计数，消息预览 |
-| 自定义图标 | EXE 嵌入多尺寸 ICO 图标 |
-
----
-
-## 📸 截图展示
-
-<table>
-<tr>
-<td align="center"><strong>🔐 登录界面</strong></td>
-<td align="center"><strong>📝 注册界面</strong></td>
-</tr>
-<tr>
-<td><img src="resources/screenshots/login.png" width="400"></td>
-<td><img src="resources/screenshots/register.png" width="400"></td>
-</tr>
-<tr>
-<td align="center"><strong>💬 聊天界面</strong></td>
-<td align="center"><strong>📋 通讯录</strong></td>
-</tr>
-<tr>
-<td><img src="resources/screenshots/chat.png" width="400"></td>
-<td><img src="resources/screenshots/contacts.png" width="400"></td>
-</tr>
-<tr>
-<td align="center"><strong>👤 个人资料</strong></td>
-<td align="center"><strong>✨ 功能演示</strong></td>
-</tr>
-<tr>
-<td><img src="resources/screenshots/profile.png" width="400"></td>
-<td><img src="resources/screenshots/demo1.png" width="400"></td>
-</tr>
-</table>
-
----
-
-## 🚀 快速开始
-
-### 运行（已构建版本）
-
-**启动服务端：**
-```bash
-MedChat.exe --server
-```
-> 可选参数 `-p 端口号`，默认 `9527`
-
-**启动客户端：**
-```bash
-MedChat.exe
-```
-> 默认连接 `127.0.0.1:9527`，可在登录界面切换服务器地址
-
----
-
-## 🔧 构建
-
-### 环境要求
-- Qt 5.12.12
-- MinGW 7.3 64-bit
-- C++14 兼容编译器
-
-### 构建步骤（Git Bash）
+首次使用先安装依赖（后续直接跳到「一键启动」）：
 
 ```bash
-# 配置环境变量
-export PATH="/c/Qt/Qt5.12.12/5.12.12/mingw73_64/bin:/c/Qt/Qt5.12.12/Tools/mingw730_64/bin:$PATH"
+cd medchat-next
+npm install
 
-# 构建
-cd source/build
-qmake ../MedChat.pro -spec win32-g++
-mingw32-make -j4
+# 国内网络下载 Electron 二进制（若 npm install 后 node_modules/electron/dist/electron.exe 不存在）
+ELECTRON_MIRROR="https://npmmirror.com/mirrors/electron/" node node_modules/electron/install.js
 ```
 
-生成产物：`source/build/release/MedChat.exe`
+### 一键启动（推荐）
 
-### 发行版打包
+根目录下的 `start.bat`（Windows 双击即可）、`start.sh`（Git Bash / macOS / Linux）和 `npm start` 都会调用 `scripts/dev-start.mjs`，自动完成「增量检测并构建 → 启动服务端 → 启动桌面端」：
 
 ```bash
-windeployqt MedChat.exe --no-translations --no-opengl-sw
+# Windows：双击 start.bat，或双击 start-two.bat 直接起双端
+start.bat                     # 单实例，端口 9527
+start.bat --two --fresh       # 清空 data/ 后同时启动 2 个桌面端，方便测双端聊天 / 文件传输 / 撤回
+start.bat -p 9600 -c 2        # 指定端口与实例数
+start.bat --server-only       # 只启动服务端
+
+# Git Bash / macOS / Linux
+./start.sh --two
+npm start                     # 等价于 node scripts/dev-start.mjs
 ```
 
----
+全部选项（`node scripts/dev-start.mjs --help`）：
 
-## 📂 项目结构
+| 选项 | 说明 |
+| --- | --- |
+| `-p, --port <n>` | 服务端端口，默认 `9527` |
+| `-c, --clients <n>` / `--two` | 桌面端实例数，默认 1（`--two` 即 2 个独立账号数据目录） |
+| `--server-only` | 只启动服务端 |
+| `--reuse` | 不启动服务端，桌面端连接已运行的服务 |
+| `--fresh` | 启动前清空 `data/`（服务端数据 + 桌面端本地数据） |
+| `--build` / `--no-build` | 强制重新构建 / 跳过增量构建检测 |
 
-```
-MedChat/
-├── main.cpp                     # 入口，双角色分发
-├── MedChat.pro                 # Qt 工程文件
-├── common/
-│   ├── protocol.h/.cpp          # 协议编解码 + 消息类型定义
-│   └── constants.h              # 全局常量（端口、文件大小限制等）
-├── server/
-│   ├── chatserver.h/.cpp        # TCP 服务端主逻辑、消息路由
-│   ├── clienthandler.h/.cpp     # 单客户端连接管理、帧解码
-│   ├── serverdb.h/.cpp          # 服务端 SQLite
-│   └── usermanager.h/.cpp       # 用户注册/认证/资料管理
-├── client/
-│   ├── chatclient.h/.cpp        # 客户端网络层、文件传输引擎
-│   ├── mainwindow.h/.cpp        # 主窗口、信号槽总线
-│   ├── loginwindow.h/.cpp       # 登录/注册窗口
-│   └── localdb.h/.cpp           # 客户端本地 SQLite 双库
-├── ui/
-│   ├── chatwidget.h/.cpp        # 聊天窗口（含文件预览+拖拽）
-│   ├── messagebubble.h/.cpp     # 消息气泡 + 文件卡片 + 右键菜单
-│   ├── forwarddialog.h/.cpp     # 转发联系人选择对话框
-│   ├── leftsidebar.h/.cpp       # 左侧栏（IconBar + ContentPanel）
-│   ├── sessionlistwidget.h/.cpp # 会话列表
-│   ├── contactlistwidget.h/.cpp # 通讯录（拼音分组）
-│   ├── addfrienddialog.h/.cpp   # 添加好友
-│   ├── avatarcropper.h/.cpp     # 头像裁剪 + EXIF 处理
-│   ├── profiledialog.h/.cpp     # 个人资料
-│   └── ...                      # 其他 UI 组件
-└── resources/
-    ├── app_icon.png             # 应用图标源文件
-    ├── app_icon.ico             # 多尺寸 ICO
-    ├── appicon.rc               # Windows 资源文件
-    └── style.qrc                # Qt 资源文件
+脚本行为约定：
+
+- 产物过期或缺失时自动 `npm run build`；已是最新则直接跳过。
+- 数据全部放在工程内 `data/`：`data/server`（服务端）、`data/desktop`（单实例）或 `data/desktop-1..N`（多实例），不污染系统 AppData。
+- 关闭所有桌面窗口后自动停止服务端；终端里 `Ctrl+C` 可随时全部退出。
+- **Node 版本自动适配**：服务端依赖 `node:sqlite`，需要 Node 22+。若 PATH 里的 node 是旧版本（如 16.x），脚本会按 `MEDCHAT_NODE` → PATH → WorkBuddy 自带 `%USERPROFILE%\.workbuddy\binaries\node\versions\*` → nvm → `Program Files\nodejs` 的顺序寻找 22+ 并自动切换执行；都找不到才提示安装。也可手动指定：`set MEDCHAT_NODE=D:\nodejs22\node.exe`。
+- 已处理 `ELECTRON_RUN_AS_NODE=1` 这类 IDE 注入的环境变量，避免 Electron 被当成 Node 启动。
+
+> 客户端登录页左下角「服务器设置」可展开修改服务器地址与端口（默认 `127.0.0.1:9527`）；用 `-p` 改过端口的话，请在登录页同步修改端口。
+>
+> OCR 解释器探测顺序：环境变量 `MEDCHAT_PYTHON` → `apps/desktop/tools/ocr_runtime` → `PATH` 中的 python → `~/.workbuddy/binaries/python/envs/default`。缺少 `rapidocr_onnxruntime` 时 OCR 面板会提示失败原因，其他功能不受影响。
+
+### 手动启动（分终端）
+
+```bash
+npm run build            # 构建全部（protocol → server → desktop 主进程 → 渲染层）
+npm run start:server     # 终端 1：服务端（默认 9527，数据目录 ./medchat_data）
+npm run start:desktop    # 终端 2：桌面客户端
 ```
 
----
+## 脚本
 
-## 🗄️ 数据库设计
+| 命令 | 说明 |
+| --- | --- |
+| `npm start` / `start.bat` / `./start.sh` | 一键启动：增量构建 + 服务端 + 桌面端（见上） |
+| `npm run build` | 依次编译 protocol、server、桌面主进程（tsc）与渲染层（vite） |
+| `npm run dev:renderer` | 仅启动 Vite 开发服务器（配合 `MEDCHAT_DEV_URL=http://localhost:5199 npm run start:desktop` 热更新调试） |
+| `npm run start:server` | 启动 Node 服务端 |
+| `npm run start:desktop` | 启动 Electron 桌面端 |
+| `npm run test:unit` | 协议层单元测试（`node:test`，5 项） |
+| `python tests/run_legacy_suite.py` | 用旧 `MedChat_Test` Python 协议套件验证新服务端（BASE + ACC） |
+| `npm run test:e2e` | Playwright 驱动双 Electron 实例端到端测试并截图（需先 `npm run build`） |
+| `python tests/perf/bench_pbkdf2.py after` | 并发注册期间测量事件循环 ping 延迟（PBKDF2 阻塞基准） |
 
-### 客户端双库
-
-| 数据库 | 表 | 说明 |
-|--------|-----|------|
-| `meta.db` | sessions | 会话列表 |
-| `meta.db` | file_index | 文件索引 |
-| `meta.db` | friend_requests | 好友请求缓存 |
-| `messages.db` | messages | 历史消息（含 recalled 字段标记撤回状态） |
-
-### 服务端
-
-| 数据库 | 表 | 说明 |
-|--------|-----|------|
-| `server.db` | users | 用户表 |
-| `server.db` | friends | 好友关系（双向记录） |
-| `server.db` | offline_messages | 离线消息队列 |
-| `server.db` | friend_requests | 好友请求表 |
-
-> 服务端数据库使用 WAL 模式提升并发性能。
-
----
-
-## 📡 通信协议
-
-MedChat 使用自定义二进制协议：
+## 目录结构
 
 ```
-┌──────────────────┬────────────────────────────┐
-│  4 字节（大端）  │       JSON 数据体           │
-│   数据长度 N      │       N 字节               │
-└──────────────────┴────────────────────────────┘
+medchat-next/
+├─ packages/protocol/     # 共享协议：帧编解码、MsgType、认证/密保哈希、类型（含单测）
+├─ packages/server/       # Node 服务端：server.ts / db.ts / users.ts / log.ts / index.ts
+├─ apps/desktop/
+│  ├─ src/main/           # Electron 主进程：connection.ts / store.ts / ocr.ts / main.ts
+│  ├─ src/preload/        # contextBridge 白名单 API
+│  ├─ src/shared/         # 主进程与渲染层共享类型
+│  ├─ src/renderer/src/   # React UI：App / Sidebar / ChatPane / AuthPages / ProfileModal / ImageWorkbench / lib/imageproc
+│  └─ tools/              # ocr_cli.py 与示例图片（samples/report.png、samples/ct_demo.png）
+├─ scripts/dev-start.mjs  # 一键启动脚本（start.bat / start.sh / npm start 的入口）
+├─ start.bat / start-two.bat / start.sh  # 双击或命令行启动入口
+├─ tests/
+│  ├─ run_legacy_suite.py # 旧协议套件适配器
+│  ├─ e2e/run_e2e.mjs     # 端到端测试
+│  └─ artifacts/          # 测试结果 JSON / 日志 / screenshots（不入库）
+├─ data/                  # 启动脚本运行数据：server/ 与 desktop*/（不入库，--fresh 可清空）
+└─ docs/MIGRATION.md      # 选型对比、屎山治理、模块映射、兼容性清单
 ```
 
-消息类型定义见 `common/protocol.h`。
+## 测试与当前结果
 
----
+| 套件 | 结果 | 产物 |
+| --- | --- | --- |
+| `npm run test:unit` | 5 PASS / 0 FAIL | 终端输出 |
+| `python tests/run_legacy_suite.py` | 50 PASS / 0 FAIL / 11 NOT_RUN（NOT_RUN 为依赖旧 GUI 或真实网络抖动的用例） | `tests/artifacts/legacy_suite_result.{json,md}`、`legacy_server.log` |
+| `npm run test:e2e` | 25 PASS / 0 FAIL，控制台错误 0 | `tests/artifacts/e2e_result.json`、`tests/artifacts/screenshots/`（30 张） |
 
-## 🚧 待实现功能
+E2E 覆盖：登录 / 注册、好友申请与同意、双端文字聊天、**文件发送 → 接收 → MD5 完整性校验（5MB / 80 个 64KB 分片）**、**右键撤回（文字消息 + 文件消息双端同步）**、影像工作台（空态、CT 原图、窗宽窗位 + Jet 伪彩、CLAHE、OCR 识别与绿框叠加、相册旋转翻转、另存与批量导出）、深色主题、个人资料弹窗、退出登录。
 
-- [ ] 断点续传（文件传输中断后恢复）
-- [ ] 群聊（需重新设计协议）
-- [ ] 联系人服务端搜索
-- [ ] 消息搜索
-- [ ] 心跳保活 + 自动重连
-- [ ] 消息已读回执
+截图（`tests/artifacts/screenshots/`）除上述流程外，还包含文件传输双端卡片（`09a`~`09d`）与撤回前后双端对比（`09e`~`09h`）。
 
-欢迎提交 PR 贡献以上功能！
+## 运行时数据
 
----
+- 服务端：`--data-dir` 指定目录（默认 `./medchat_data`），内含 `server.db`、`avatars/`、`files/`；兼容旧版 `run/server/medchat_data/` 数据。
+- 客户端：Electron `userData` 目录（可用环境变量 `MEDCHAT_USER_DATA` 覆盖，E2E 用其做实例隔离），内含 `local.db`（会话 / 消息 / KV 本地存储）与下载文件。
 
-## 📝 版本历史
+## 旧版归档
 
-| 版本 | 日期 | 核心变更 |
-|------|------|----------|
-| v0.8.6 | 2026-06 | 消息撤回/转发/右键菜单、文件卡片右键菜单 |
-| v0.7.8 | 2026-05 | 头像系统、个人资料编辑 |
-| v0.7.6 | 2026-04 | 附近的人、离线消息队列 |
-| v0.6.6 | 2026-03 | 好友关系系统、拼音通讯录 |
-| v0.4.1 | 2026-01 | 基础文字消息、文件传输 |
+- `legacy-qt/`：原 Qt 5.12 / C++ 版 MedChat 源码（fork 自 `OneStepBeyond666/MedChat`，保留完整提交历史），不再维护。详见 `legacy-qt/LEGACY.md`。
+- `legacy-tests/`：原 Python 协议 / 验收测试的核心脚本，`python tests/run_legacy_suite.py` 会直接启动新版 Node 服务端跑这套基线（50 PASS / 0 FAIL / 11 NOT_RUN）。
 
-完整变更日志见 [docs/](docs/)。
-
----
-
-## 🤝 贡献
-
-欢迎提交 Issue 和 Pull Request！
-
-1. Fork 本仓库
-2. 创建功能分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
-4. 推送到分支 (`git push origin feature/AmazingFeature`)
-5. 打开 Pull Request
-
----
-
-## 📄 许可证
-
-本项目采用 **GNU General Public License v3 (GPL v3)** 开源协议。
-
-- 许可证文本：[LICENSE](LICENSE)
-- 第三方许可证声明：[NOTICE](NOTICE)
-- Qt 组件遵循 LGPL v3（详见 [NOTICE](NOTICE)）
-
-© 2026 OneStepBeyond. 保留所有权利。
-
----
-
-## 🙏 致谢
-
-- [Qt](https://www.qt.io/) — 跨平台 C++ 框架
-- [SQLite](https://www.sqlite.org/) — 轻量级嵌入式数据库
-
----
-
-## 📧 联系
-
-- GitHub Issues：[提交问题](https://github.com/OneStepBeyond666/MedChat/issues)
-- 邮箱：<18545860831@163.com>
-
----
-
-<p align="center">
-  ⚡ Made with Qt & C++ for Medical Communication
-</p>
+本仓库沿用原项目的 GPL-3.0 许可（见根目录 `LICENSE`）。

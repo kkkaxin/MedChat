@@ -1,0 +1,313 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --c-app: #eaf2f0;
+  --c-panel: #ffffff;
+  --c-panel-2: #f5f9f8;
+  --c-elevated: #ffffff;
+  --c-chat: #eef4f3;
+  --c-line: #e1ebe8;
+  --c-line-strong: #cddbd6;
+  --c-ink: #11201c;
+  --c-ink-2: #48605a;
+  --c-ink-3: #81958f;
+  --c-brand: #0d9488;
+  --c-brand-2: #0f766e;
+  --c-brand-soft: #e3f5f1;
+  --c-own: #0d9488;
+  --c-own-2: #0b8277;
+  --c-bubble-in: #ffffff;
+  --c-danger: #e11d48;
+  --c-warn: #d97706;
+  --c-ok: #059669;
+  --c-shadow: rgba(10, 42, 37, 0.12);
+  --c-rail: #0b2622;
+  --c-rail-2: #103430;
+  --c-overlay: rgba(8, 26, 23, 0.42);
+  --c-auth-glow: rgba(20, 184, 166, 0.35);
+  color-scheme: light;
+}
+
+.dark {
+  --c-app: #08110f;
+  --c-panel: #0f1a17;
+  --c-panel-2: #0c1513;
+  --c-elevated: #15231f;
+  --c-chat: #0a1412;
+  --c-line: #1c2d28;
+  --c-line-strong: #293e38;
+  --c-ink: #e4f1ed;
+  --c-ink-2: #a2b8b1;
+  --c-ink-3: #6d837c;
+  --c-brand: #12a896;
+  --c-brand-2: #0e8c7d;
+  --c-brand-soft: rgba(18, 168, 150, 0.16);
+  --c-own: #0d8e7f;
+  --c-own-2: #0a7a6e;
+  --c-bubble-in: #16241f;
+  --c-danger: #fb7185;
+  --c-warn: #f59e0b;
+  --c-ok: #34d399;
+  --c-shadow: rgba(0, 0, 0, 0.45);
+  --c-rail: #07110f;
+  --c-rail-2: #0d201c;
+  --c-overlay: rgba(0, 0, 0, 0.6);
+  --c-auth-glow: rgba(20, 184, 166, 0.22);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-app: var(--c-app);
+  --color-panel: var(--c-panel);
+  --color-panel2: var(--c-panel-2);
+  --color-elevated: var(--c-elevated);
+  --color-chatbg: var(--c-chat);
+  --color-line: var(--c-line);
+  --color-linestrong: var(--c-line-strong);
+  --color-ink: var(--c-ink);
+  --color-ink2: var(--c-ink-2);
+  --color-ink3: var(--c-ink-3);
+  --color-brand: var(--c-brand);
+  --color-brand2: var(--c-brand-2);
+  --color-brandsoft: var(--c-brand-soft);
+  --color-own: var(--c-own);
+  --color-own2: var(--c-own-2);
+  --color-bubblein: var(--c-bubble-in);
+  --color-danger: var(--c-danger);
+  --color-warn: var(--c-warn);
+  --color-ok: var(--c-ok);
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--c-ink);
+  background: var(--c-app);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  overflow: hidden;
+}
+
+input,
+textarea,
+[contenteditable="true"],
+.selectable {
+  user-select: text;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* 细滚动条 */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--c-ink-3) 35%, transparent);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--c-ink-3) 60%, transparent);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* 拖动窗口区域 */
+.drag-region {
+  -webkit-app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* 通用动画 */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.anim-fade {
+  animation: fade-in 0.22s ease-out both;
+}
+.anim-pop {
+  animation: pop-in 0.16s ease-out both;
+}
+.anim-pulse {
+  animation: pulse-dot 1.2s ease-in-out infinite;
+}
+
+/* 表单控件通用样式 */
+.field {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--c-line-strong);
+  background: var(--c-panel-2);
+  color: var(--c-ink);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.field::placeholder {
+  color: var(--c-ink-3);
+}
+.field:focus {
+  border-color: var(--c-brand);
+  background: var(--c-panel);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-brand) 18%, transparent);
+}
+textarea.field {
+  height: auto;
+  padding: 10px 14px;
+  resize: none;
+  line-height: 1.5;
+}
+select.field {
+  appearance: none;
+  padding-right: 32px;
+}
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-ink-2);
+  margin-bottom: 6px;
+  letter-spacing: 0.02em;
+}
+
+/* 自定义滑块 */
+input[type="range"].slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"].slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--c-line-strong);
+}
+input[type="range"].slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--c-brand);
+  border: 2px solid var(--c-panel);
+  box-shadow: 0 1px 4px var(--c-shadow);
+  transition: transform 0.12s;
+}
+input[type="range"].slider:hover::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+/* 自定义复选框 */
+input[type="checkbox"].chk {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid var(--c-line-strong);
+  background: var(--c-panel);
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+  flex: none;
+  transition: all 0.12s;
+}
+input[type="checkbox"].chk::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  transform: scale(0);
+  transition: transform 0.1s;
+  clip-path: polygon(14% 44%, 0% 65%, 42% 100%, 100% 18%, 84% 4%, 42% 62%);
+  background: white;
+}
+input[type="checkbox"].chk:checked {
+  background: var(--c-brand);
+  border-color: var(--c-brand);
+}
+input[type="checkbox"].chk:checked::before {
+  transform: scale(1);
+}
+
+.glass {
+  background: color-mix(in srgb, var(--c-panel) 82%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+.brand-gradient {
+  background: linear-gradient(140deg, #0b3a34 0%, #0d4f46 42%, #0f766e 100%);
+}
+
+.chat-pattern {
+  background-color: var(--c-chat);
+  background-image: radial-gradient(color-mix(in srgb, var(--c-ink-3) 14%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.nice-shadow {
+  box-shadow: 0 10px 30px -12px var(--c-shadow), 0 2px 6px -2px var(--c-shadow);
+}
+
+/* Electron 拖拽区内的按钮需要恢复可点击 */
+.no-drag,
+.no-drag * {
+  -webkit-app-region: no-drag;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--c-brand) 30%, transparent);
+}

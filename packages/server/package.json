@@ -1,0 +1,16 @@
+{
+  "name": "@medchat/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "dist/index.js",
+  "bin": { "medchat-server": "dist/index.js" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js --server"
+  },
+  "dependencies": {
+    "@medchat/protocol": "1.0.0",
+    "sharp": "^0.34.4"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "@medchat/desktop",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/main/main.js",
+  "scripts": {
+    "build:node": "tsc -p tsconfig.node.json",
+    "build:web": "vite build",
+    "build": "npm run build:node && npm run build:web",
+    "start": "electron dist/main/main.js"
+  },
+  "dependencies": {
+    "@medchat/protocol": "1.0.0",
+    "lucide-react": "^0.520.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "electron": "^45.8.2",
+    "playwright": "^1.66.1",
+    "tailwindcss": "^4.1.0",
+    "vite": "^8.0.0"
+  }
+}
